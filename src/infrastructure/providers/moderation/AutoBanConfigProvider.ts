@@ -1,6 +1,8 @@
 import { AutoBanConfigDto, AutoBanConfigInterface } from "@/application/contracts";
-import { channelsId, rolesId } from "@/infrastructure/config";
+import { autoBanMinimumVotes, channelsId, rolesId } from "@/infrastructure/config";
+import { injectable } from "tsyringe";
 
+@injectable()
 export class AutoBanConfigProvider implements AutoBanConfigInterface {
 
   public async getConfig(_guildId: string): Promise<AutoBanConfigDto> {
@@ -8,7 +10,7 @@ export class AutoBanConfigProvider implements AutoBanConfigInterface {
       monitoredChannels: channelsId.autoBan,
       voteChannelId: channelsId.autoBanVote,
       restrictedRoleId: rolesId.autoBan,
-      minimumVotes: 1
+      minimumVotes: autoBanMinimumVotes
     }
   }
 
