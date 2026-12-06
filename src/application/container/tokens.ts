@@ -1,15 +1,20 @@
 export const APPLICATION_TOKENS = {
+  // Use Cases
   ApplyStrikeUseCase: Symbol.for('ApplyStrikeUseCase'),
   SendAuditLogUseCase: Symbol.for('SendAuditLogUseCase'),
   SendEmbedMessageUseCase: Symbol.for('SendEmbedMessageUseCase'),
   BanUserUseCase: Symbol.for('BanUserUseCase'),
-
+  // Common
+  MemberInfoInterface: Symbol.for('MemberInfoInterface'),
+  MemberRoleInterface: Symbol.for('MemberRoleInterface'),
+  // Logging
   LoggerInterface: Symbol.for('LoggerInterface'),
   DiscordLogInterface: Symbol.for('DiscordLogInterface'),
+  // Messaging
   SendEmbedMessageInterface: Symbol.for('SendEmbedMessageInterface'),
+  // Moderation
   BanUserInterface: Symbol.for('BanUserInterface'),
   BanAuditLogInterface: Symbol.for('BanAuditLogInterface'),
-  MemberRoleInterface: Symbol.for('MemberRoleInterface'),
   StrikeConfigInterface: Symbol.for('StrikeConfigInterface'),
   StrikeAuditLogInterface: Symbol.for('StrikeAuditLogInterface'),
   AutoBanConfigInterface: Symbol.for('AutoBanConfigInterface'),

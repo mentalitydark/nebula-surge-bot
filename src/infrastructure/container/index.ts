@@ -4,7 +4,8 @@ import { container } from 'tsyringe'
 import type {
   DiscordLogInterface, LoggerInterface, SendEmbedMessageInterface,
   BanUserInterface, BanAuditLogInterface, MemberRoleInterface,
-  StrikeConfigInterface, StrikeAuditLogInterface, AutoBanConfigInterface
+  StrikeConfigInterface, StrikeAuditLogInterface, AutoBanConfigInterface,
+  MemberInfoInterface
 } from '@/application/contracts'
 
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
@@ -12,7 +13,8 @@ import { ApplyStrikeUseCase, BanUserUseCase, SendAuditLogUseCase, SendEmbedMessa
 import {
   BanUserProvider, ConsoleLoggerProvider, DiscordLogProvider,
   SendEmbedMessageProvider, BanAuditLogProvider, MemberRoleProvider,
-  StrikeConfigProvider, StrikeAuditLogProvider, AutoBanConfigProvider
+  StrikeConfigProvider, StrikeAuditLogProvider, AutoBanConfigProvider,
+  MemberInfoProvider
 } from '@/infrastructure/providers'
 
 import { TOKENS } from './tokens'
@@ -20,16 +22,21 @@ import { TOKENS } from './tokens'
 export function setupContainer(client: Client): void {
   DIService.engine = tsyringeDependencyRegistryEngine.setInjector(container)
 
+  // Common
+  container.registerSingleton<MemberInfoInterface>(APPLICATION_TOKENS.MemberInfoInterface, MemberInfoProvider)
+  container.registerSingleton<MemberRoleInterface>(APPLICATION_TOKENS.MemberRoleInterface, MemberRoleProvider)
+  // Logging
   container.registerSingleton<LoggerInterface>(APPLICATION_TOKENS.LoggerInterface, ConsoleLoggerProvider)
   container.registerSingleton<DiscordLogInterface>(APPLICATION_TOKENS.DiscordLogInterface, DiscordLogProvider)
+  // Messaging
   container.registerSingleton<SendEmbedMessageInterface>(APPLICATION_TOKENS.SendEmbedMessageInterface, SendEmbedMessageProvider)
+  // Moderation
   container.registerSingleton<BanUserInterface>(APPLICATION_TOKENS.BanUserInterface, BanUserProvider)
   container.registerSingleton<BanAuditLogInterface>(APPLICATION_TOKENS.BanAuditLogInterface, BanAuditLogProvider)
-  container.registerSingleton<MemberRoleInterface>(APPLICATION_TOKENS.MemberRoleInterface, MemberRoleProvider)
   container.registerSingleton<StrikeConfigInterface>(APPLICATION_TOKENS.StrikeConfigInterface, StrikeConfigProvider)
   container.registerSingleton<StrikeAuditLogInterface>(APPLICATION_TOKENS.StrikeAuditLogInterface, StrikeAuditLogProvider)
   container.registerSingleton<AutoBanConfigInterface>(APPLICATION_TOKENS.AutoBanConfigInterface, AutoBanConfigProvider)
-
+  // Use Cases
   container.registerSingleton<ApplyStrikeUseCase>(APPLICATION_TOKENS.ApplyStrikeUseCase, ApplyStrikeUseCase)
   container.registerSingleton<SendAuditLogUseCase>(APPLICATION_TOKENS.SendAuditLogUseCase, SendAuditLogUseCase)
   container.registerSingleton<SendEmbedMessageUseCase>(APPLICATION_TOKENS.SendEmbedMessageUseCase, SendEmbedMessageUseCase)
