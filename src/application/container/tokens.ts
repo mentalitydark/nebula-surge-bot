@@ -9,4 +9,7 @@ export const APPLICATION_TOKENS = {
   SendEmbedMessageInterface: Symbol.for('SendEmbedMessageInterface'),
   BanUserInterface: Symbol.for('BanUserInterface'),
   BanAuditLogInterface: Symbol.for('BanAuditLogInterface'),
+  MemberRoleInterface: Symbol.for('MemberRoleInterface'),
+  StrikeConfigInterface: Symbol.for('StrikeConfigInterface'),
+  StrikeAuditLogInterface: Symbol.for('StrikeAuditLogInterface'),
 } as const
