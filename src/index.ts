@@ -9,7 +9,7 @@ import { APPLICATION_TOKENS } from '@/application/container/tokens'
 import { type LoggerInterface } from '@/application/contracts'
 import { setupContainer } from '@/infrastructure/container'
 import { env } from '@/infrastructure/env'
-import { OnErrorChatInputCommandInteractionMiddleware, OnErrorMiddleware } from '@/presentation/middlewares'
+import { OnErrorInteractionMiddleware, OnErrorMiddleware } from '@/presentation/middlewares'
 
 const client = new Client({
   botGuilds: env.NODE_ENV === 'development' ? [env.GUILD_ID] : undefined,
@@ -26,7 +26,7 @@ const client = new Client({
     Partials.User
   ],
   silent: false,
-  guards: [OnErrorMiddleware, OnErrorChatInputCommandInteractionMiddleware]
+  guards: [OnErrorMiddleware, OnErrorInteractionMiddleware]
 })
 
 setupContainer(client)
