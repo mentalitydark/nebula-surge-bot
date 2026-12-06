@@ -78,6 +78,7 @@ describe('ApplyStrikeUseCase', () => {
     }
 
     sut = new ApplyStrikeUseCase(
+      memberInfoProvider,
       banUserProvider,
       memberRoleProvider,
       strikeConfigProvider,
