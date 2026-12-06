@@ -1,7 +1,7 @@
 import { GuildId } from "@/domain/types";
 
 export interface AutoBanConfigDto {
-  readonly monitoredChannels: string[]
+  readonly monitoredChannels: readonly string[]
   readonly voteChannelId: string
   readonly restrictedRoleId: string
   readonly minimumVotes: number
