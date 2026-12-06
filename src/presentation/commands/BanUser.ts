@@ -24,7 +24,7 @@ import { Exception, ForbiddenException } from '@/domain/errors'
 import { BanPeriod, Image } from '@/domain/value-objects'
 import { isStaff } from '@/infrastructure/helpers'
 import { colors } from '@/presentation/constants'
-import { OnErrorModalSubmitMiddleware, StaffOnlyMiddleware } from '@/presentation/middlewares'
+import { StaffOnlyMiddleware } from '@/presentation/middlewares'
 
 @Discord()
 @injectable()
@@ -93,7 +93,6 @@ export class BanUser {
   }
 
   @ModalComponent({ id: 'BanUserModal' })
-  @Guard(OnErrorModalSubmitMiddleware)
   public async modalSubmit(interaction: ModalSubmitInteraction) {
     const guild = interaction.guild
     const memberInvoker = interaction.member
