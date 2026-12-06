@@ -1,4 +1,4 @@
-import { GuildId } from "@/domain/types";
+import type { GuildId } from '@/domain/types'
 
 export interface AutoBanConfigDto {
   readonly monitoredChannels: readonly string[]

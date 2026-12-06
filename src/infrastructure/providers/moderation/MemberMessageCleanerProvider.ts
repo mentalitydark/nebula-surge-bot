@@ -1,12 +1,15 @@
-import { MemberMessageCleanerInterface } from "@/application/contracts";
-import { Member } from "@/domain/value-objects";
-import { TOKENS } from "@/infrastructure/container/tokens";
-import { Client, Guild, GuildMember, NonThreadGuildBasedChannel } from "discord.js";
-import { inject, injectable } from "tsyringe";
+import { inject, injectable } from 'tsyringe'
+
+
+import type { MemberMessageCleanerInterface } from '@/application/contracts'
+import type { Member } from '@/domain/value-objects'
+import type { Client, Guild, GuildMember, NonThreadGuildBasedChannel } from 'discord.js'
+
+import { TOKENS } from '@/infrastructure/container/tokens'
 
 @injectable()
 export class MemberMessageCleanerProvider implements MemberMessageCleanerInterface {
-  private readonly CHUNK_SIZE = 5;
+  private readonly CHUNK_SIZE = 5
 
   public constructor(
     @inject(TOKENS.DiscordClient)
@@ -19,11 +22,11 @@ export class MemberMessageCleanerProvider implements MemberMessageCleanerInterfa
 
     const channels = await this.getChannels(guild, guildMember)
 
-    if (!channels || channels.length === 0) return 0;
+    if (!channels || channels.length === 0) return 0
 
     const messagesDeleted: { [channelId: string]: number } = {}
 
-    const chunks = this.getChunkedArray(channels, this.CHUNK_SIZE);
+    const chunks = this.getChunkedArray(channels, this.CHUNK_SIZE)
 
     for (const chunk of chunks) {
       await Promise.allSettled(
@@ -52,15 +55,15 @@ export class MemberMessageCleanerProvider implements MemberMessageCleanerInterfa
   }
 
   private getChunkedArray<T>(array: T[], chunkSize: number): T[][] {
-    const chunks: T[][] = [];
+    const chunks: T[][] = []
     for (let i = 0; i < array.length; i += chunkSize) {
-      chunks.push(array.slice(i, i + chunkSize));
+      chunks.push(array.slice(i, i + chunkSize))
     }
-    return chunks;
+    return chunks
   }
 
   private async getChannels(guild: Guild, member: GuildMember): Promise<NonThreadGuildBasedChannel[]> {
-    const channels = await guild.channels.fetch();
+    const channels = await guild.channels.fetch()
 
     return Array
       .from(channels.values())

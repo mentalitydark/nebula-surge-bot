@@ -1,4 +1,4 @@
-import { Member } from "@/domain/value-objects";
+import type { Member } from '@/domain/value-objects'
 
 export interface MemberInfoDto {
   readonly id: string

@@ -1,6 +1,8 @@
-import { AutoBanConfigDto, AutoBanConfigInterface } from "@/application/contracts";
-import { autoBanMinimumVotes, channelsId, rolesId } from "@/infrastructure/config";
-import { injectable } from "tsyringe";
+import { injectable } from 'tsyringe'
+
+import type { AutoBanConfigDto, AutoBanConfigInterface } from '@/application/contracts'
+
+import { autoBanMinimumVotes, channelsId, rolesId } from '@/infrastructure/config'
 
 @injectable()
 export class AutoBanConfigProvider implements AutoBanConfigInterface {

@@ -1,10 +1,13 @@
-import { MemberInfoDto, MemberInfoInterface } from "@/application/contracts";
-import { Member } from "@/domain/value-objects";
-import { TOKENS } from "@/infrastructure/container/tokens";
-import { isBot, isStaff } from "@/infrastructure/helpers";
-import { DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
-import { Client } from "discordx";
-import { inject, injectable } from "tsyringe";
+import { DiscordAPIError, RESTJSONErrorCodes } from 'discord.js'
+import { inject, injectable } from 'tsyringe'
+
+import type { MemberInfoDto, MemberInfoInterface } from '@/application/contracts'
+import type { Member } from '@/domain/value-objects'
+import type { Client } from 'discordx'
+
+import { TOKENS } from '@/infrastructure/container/tokens'
+import { isBot, isStaff } from '@/infrastructure/helpers'
+
 
 @injectable()
 export class MemberInfoProvider implements MemberInfoInterface {
