@@ -1,10 +1,10 @@
 import { inject, injectable } from 'tsyringe'
 
-import type { UseCaseInterface, BanUserInterface, BanAuditLogInterface } from '@/application/contracts'
+import type { UseCaseInterface, BanUserInterface, BanAuditLogInterface, MemberInfoInterface } from '@/application/contracts'
 
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
 import { Exception, ForbiddenException } from '@/domain/errors'
-import { type BanPeriod, type Image, UserId } from '@/domain/value-objects'
+import { type BanPeriod, type Image, Member, UserId } from '@/domain/value-objects'
 
 export interface BanUserInput {
   readonly guildId: string
@@ -19,6 +19,8 @@ export interface BanUserInput {
 export class BanUserUseCase implements UseCaseInterface<BanUserInput, void> {
 
   public constructor(
+    @inject(APPLICATION_TOKENS.MemberInfoInterface)
+    private readonly memberInfoProvider: MemberInfoInterface,
     @inject(APPLICATION_TOKENS.BanUserInterface)
     private readonly banUserProvider: BanUserInterface,
     @inject(APPLICATION_TOKENS.BanAuditLogInterface)
@@ -26,7 +28,7 @@ export class BanUserUseCase implements UseCaseInterface<BanUserInput, void> {
   ) { }
 
   public async execute(data: BanUserInput): Promise<void> {
-    const memberInfo = await this.banUserProvider.getMemberInfo(data.guildId, data.targetUserId)
+    const memberInfo = await this.memberInfoProvider.getMemberInfo(Member.create(data.targetUserId, data.guildId))
 
     if (!memberInfo) throw new Exception('Membro não encontrado.')
     if (memberInfo.id === data.executorId) throw new ForbiddenException('Não é possível banir a si mesmo.')

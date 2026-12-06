@@ -1,12 +1,13 @@
 import 'reflect-metadata'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-import type { BanUserInterface, BanAuditLogInterface } from '@/application/contracts'
+import type { BanUserInterface, BanAuditLogInterface, MemberInfoInterface } from '@/application/contracts'
 import { BanUserUseCase, type BanUserInput } from './BanUserUseCase'
 import { ForbiddenException } from '@/domain/errors'
 import { BanPeriod, UserId } from '@/domain/value-objects'
 
 describe('BanUserUseCase', () => {
+  let memberInfoProvider: MemberInfoInterface
   let banUserProvider: BanUserInterface
   let auditLogProvider: BanAuditLogInterface
   let sut: BanUserUseCase
@@ -20,18 +21,20 @@ describe('BanUserUseCase', () => {
   }
 
   beforeEach(() => {
-    banUserProvider = {
+    memberInfoProvider = {
       getMemberInfo: vi.fn().mockResolvedValue({ isStaff: false, isBot: false, id: '789', username: 'user' }),
+    }
+    banUserProvider = {
       ban: vi.fn().mockResolvedValue(undefined),
     }
     auditLogProvider = {
       log: vi.fn().mockResolvedValue(undefined),
     }
-    sut = new BanUserUseCase(banUserProvider, auditLogProvider)
+    sut = new BanUserUseCase(memberInfoProvider, banUserProvider, auditLogProvider)
   })
 
   it('não deve permitir que o executor bana a si mesmo', async () => {
-    vi.mocked(banUserProvider.getMemberInfo).mockResolvedValueOnce({ isStaff: false, isBot: false, id: '456', username: 'user' })
+    vi.mocked(memberInfoProvider.getMemberInfo).mockResolvedValueOnce({ isStaff: false, isBot: false, id: '456', username: 'user' })
     const input = { ...mockInput, targetUserId: '456' }
 
     await expect(sut.execute(input)).rejects.toThrow(ForbiddenException)
@@ -40,7 +43,7 @@ describe('BanUserUseCase', () => {
   })
 
   it('não deve permitir banir membros da staff', async () => {
-    vi.mocked(banUserProvider.getMemberInfo).mockResolvedValueOnce({ isStaff: true, isBot: false, id: '1', username: 'user' })
+    vi.mocked(memberInfoProvider.getMemberInfo).mockResolvedValueOnce({ isStaff: true, isBot: false, id: '1', username: 'user' })
 
     await expect(sut.execute(mockInput)).rejects.toThrow(
       new ForbiddenException('Não é possível banir um membro da equipe.')
@@ -50,7 +53,7 @@ describe('BanUserUseCase', () => {
   })
 
   it('não deve permitir banir bots', async () => {
-    vi.mocked(banUserProvider.getMemberInfo).mockResolvedValueOnce({ isStaff: false, isBot: true, id: '1', username: 'user' })
+    vi.mocked(memberInfoProvider.getMemberInfo).mockResolvedValueOnce({ isStaff: false, isBot: true, id: '1', username: 'user' })
 
     await expect(sut.execute(mockInput)).rejects.toThrow(
       new ForbiddenException('Não é possível banir um bot.')

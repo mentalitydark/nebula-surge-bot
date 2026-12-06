@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type {
   BanUserInterface,
+  MemberInfoInterface,
   MemberRoleInterface,
   StrikeAuditLogInterface,
   StrikeConfigInterface,
@@ -16,6 +17,7 @@ import { Member } from '@/domain/value-objects'
 import { ApplyStrikeUseCase, type ApplyStrikeUseCaseInput } from './ApplyStrikeUseCase'
 
 describe('ApplyStrikeUseCase', () => {
+  let memberInfoProvider: MemberInfoInterface
   let banUserProvider: BanUserInterface
   let memberRoleProvider: MemberRoleInterface
   let strikeConfigProvider: StrikeConfigInterface
@@ -42,13 +44,15 @@ describe('ApplyStrikeUseCase', () => {
   })
 
   beforeEach(() => {
-    banUserProvider = {
+    memberInfoProvider = {
       getMemberInfo: vi.fn().mockResolvedValue({
         id: targetUser.id,
         username: 'target-user',
         isStaff: false,
         isBot: false
-      }),
+      })
+    }
+    banUserProvider = {
       ban: vi.fn().mockResolvedValue(undefined)
     }
 
@@ -87,7 +91,7 @@ describe('ApplyStrikeUseCase', () => {
     await expect(sut.execute(input)).rejects.toThrow(
       new ForbiddenException('Não é possível aplicar uma advertência a si mesmo')
     )
-    expect(banUserProvider.getMemberInfo).not.toHaveBeenCalled()
+    expect(memberInfoProvider.getMemberInfo).not.toHaveBeenCalled()
     expect(memberRoleProvider.addRole).not.toHaveBeenCalled()
     expect(memberRoleProvider.removeRoles).not.toHaveBeenCalled()
     expect(banUserProvider.ban).not.toHaveBeenCalled()
@@ -101,7 +105,7 @@ describe('ApplyStrikeUseCase', () => {
     await expect(sut.execute(input)).rejects.toThrow(
       new ForbiddenException('Não é possível aplicar uma advertência a um membro de outro servidor')
     )
-    expect(banUserProvider.getMemberInfo).not.toHaveBeenCalled()
+    expect(memberInfoProvider.getMemberInfo).not.toHaveBeenCalled()
     expect(memberRoleProvider.addRole).not.toHaveBeenCalled()
     expect(memberRoleProvider.removeRoles).not.toHaveBeenCalled()
     expect(banUserProvider.ban).not.toHaveBeenCalled()
@@ -109,7 +113,7 @@ describe('ApplyStrikeUseCase', () => {
   })
 
   it('deve lançar exceção quando o membro alvo não for encontrado', async () => {
-    vi.mocked(banUserProvider.getMemberInfo).mockResolvedValueOnce(null)
+    vi.mocked(memberInfoProvider.getMemberInfo).mockResolvedValueOnce(null)
 
     await expect(sut.execute(createInput())).rejects.toThrow(
       new Exception('Membro não encontrado')
@@ -121,7 +125,7 @@ describe('ApplyStrikeUseCase', () => {
   })
 
   it('não deve permitir aplicar strike em um bot', async () => {
-    vi.mocked(banUserProvider.getMemberInfo).mockResolvedValueOnce({
+    vi.mocked(memberInfoProvider.getMemberInfo).mockResolvedValueOnce({
       id: targetUser.id,
       username: 'bot-user',
       isStaff: false,
@@ -138,7 +142,7 @@ describe('ApplyStrikeUseCase', () => {
   })
 
   it('não deve permitir aplicar strike em um membro da equipe', async () => {
-    vi.mocked(banUserProvider.getMemberInfo).mockResolvedValueOnce({
+    vi.mocked(memberInfoProvider.getMemberInfo).mockResolvedValueOnce({
       id: targetUser.id,
       username: 'staff-user',
       isStaff: true,

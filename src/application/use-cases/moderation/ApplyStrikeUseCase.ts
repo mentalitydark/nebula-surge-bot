@@ -1,9 +1,9 @@
 import { inject, injectable } from 'tsyringe'
 
-import type { Member } from '@/domain/value-objects'
+import { Member } from '@/domain/value-objects'
 
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
-import { type BanUserInterface, type MemberRoleInterface, type StrikeAuditLogInterface, type StrikeConfigInterface, type StrikeLevelDto, type UseCaseInterface, type StrikeAction, StrikeActionType } from '@/application/contracts'
+import { type BanUserInterface, type MemberRoleInterface, type StrikeAuditLogInterface, type StrikeConfigInterface, type StrikeLevelDto, type UseCaseInterface, type StrikeAction, StrikeActionType, MemberInfoInterface } from '@/application/contracts'
 import { Exception, ForbiddenException, InvalidArgumentException } from '@/domain/errors'
 
 export interface ApplyStrikeUseCaseInput {
@@ -17,6 +17,8 @@ export interface ApplyStrikeUseCaseInput {
 export class ApplyStrikeUseCase implements UseCaseInterface<ApplyStrikeUseCaseInput, Promise<StrikeAction>> {
 
   public constructor(
+    @inject(APPLICATION_TOKENS.MemberInfoInterface)
+    private readonly memberInfoProvider: MemberInfoInterface,
     @inject(APPLICATION_TOKENS.BanUserInterface)
     private readonly banUserProvider: BanUserInterface,
     @inject(APPLICATION_TOKENS.MemberRoleInterface)
@@ -54,7 +56,7 @@ export class ApplyStrikeUseCase implements UseCaseInterface<ApplyStrikeUseCaseIn
     if (targetUser.getId().getValue() === executorUser.getId().getValue()) throw new ForbiddenException('Não é possível aplicar uma advertência a si mesmo')
     if (targetUser.getGuildId() !== executorUser.getGuildId()) throw new ForbiddenException('Não é possível aplicar uma advertência a um membro de outro servidor')
 
-    const memberInfo = await this.banUserProvider.getMemberInfo(targetUser.getGuildId(), targetUser.getId().getValue())
+    const memberInfo = await this.memberInfoProvider.getMemberInfo(Member.create(targetUser.id, targetUser.guildId))
 
     if (!memberInfo) throw new Exception('Membro não encontrado')
     if (memberInfo.isBot) throw new ForbiddenException('Não é possível aplicar uma advertência a um bot')
