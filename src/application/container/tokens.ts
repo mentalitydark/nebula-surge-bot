@@ -12,4 +12,5 @@ export const APPLICATION_TOKENS = {
   MemberRoleInterface: Symbol.for('MemberRoleInterface'),
   StrikeConfigInterface: Symbol.for('StrikeConfigInterface'),
   StrikeAuditLogInterface: Symbol.for('StrikeAuditLogInterface'),
+  AutoBanConfigInterface: Symbol.for('AutoBanConfigInterface'),
 } as const

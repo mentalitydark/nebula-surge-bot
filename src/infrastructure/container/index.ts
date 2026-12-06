@@ -4,7 +4,7 @@ import { container } from 'tsyringe'
 import type {
   DiscordLogInterface, LoggerInterface, SendEmbedMessageInterface,
   BanUserInterface, BanAuditLogInterface, MemberRoleInterface,
-  StrikeConfigInterface, StrikeAuditLogInterface
+  StrikeConfigInterface, StrikeAuditLogInterface, AutoBanConfigInterface
 } from '@/application/contracts'
 
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
@@ -12,7 +12,7 @@ import { ApplyStrikeUseCase, BanUserUseCase, SendAuditLogUseCase, SendEmbedMessa
 import {
   BanUserProvider, ConsoleLoggerProvider, DiscordLogProvider,
   SendEmbedMessageProvider, BanAuditLogProvider, MemberRoleProvider,
-  StrikeConfigProvider, StrikeAuditLogProvider
+  StrikeConfigProvider, StrikeAuditLogProvider, AutoBanConfigProvider
 } from '@/infrastructure/providers'
 
 import { TOKENS } from './tokens'
@@ -28,6 +28,7 @@ export function setupContainer(client: Client): void {
   container.registerSingleton<MemberRoleInterface>(APPLICATION_TOKENS.MemberRoleInterface, MemberRoleProvider)
   container.registerSingleton<StrikeConfigInterface>(APPLICATION_TOKENS.StrikeConfigInterface, StrikeConfigProvider)
   container.registerSingleton<StrikeAuditLogInterface>(APPLICATION_TOKENS.StrikeAuditLogInterface, StrikeAuditLogProvider)
+  container.registerSingleton<AutoBanConfigInterface>(APPLICATION_TOKENS.AutoBanConfigInterface, AutoBanConfigProvider)
 
   container.registerSingleton<ApplyStrikeUseCase>(APPLICATION_TOKENS.ApplyStrikeUseCase, ApplyStrikeUseCase)
   container.registerSingleton<SendAuditLogUseCase>(APPLICATION_TOKENS.SendAuditLogUseCase, SendAuditLogUseCase)
