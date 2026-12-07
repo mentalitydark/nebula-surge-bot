@@ -276,4 +276,60 @@ describe('ProcessAutoBanVoteUseCase', () => {
     expect(banUserProvider.ban).toHaveBeenCalledTimes(1)
     expect(autoBanVoteProvider.finishVote).toHaveBeenCalledTimes(1)
   })
+
+  it('não deve descartar reação simultânea da staff enquanto reação de membro comum aguarda getMemberInfo', async () => {
+    let releaseRegularVoter!: () => void
+    const regularVoterGate = new Promise<void>(resolve => {
+      releaseRegularVoter = resolve
+    })
+
+    vi.mocked(memberInfoProvider.getMemberInfo).mockImplementation(async (member: Member) => {
+      if (member.id === regularVoter.id) {
+        await regularVoterGate
+      }
+
+      return memberInfoById.get(member.id) ?? null
+    })
+
+    const regularExecution = sut.execute(createInput({ voter: regularVoter }))
+    const staffExecution = sut.execute(createInput({ voter: staffVoter1 }))
+
+    await staffExecution
+    releaseRegularVoter()
+    await regularExecution
+
+    expect(banUserProvider.ban).toHaveBeenCalledTimes(1)
+    expect(autoBanVoteProvider.finishVote).toHaveBeenCalledTimes(1)
+  })
+
+  it('deve enfileirar reações simultâneas da staff e encerrar a votação quando o segundo evento atingir o limiar', async () => {
+    let releaseFirstVoteDetails!: () => void
+    const firstVoteGate = new Promise<void>(resolve => {
+      releaseFirstVoteDetails = resolve
+    })
+
+    vi.mocked(autoBanVoteProvider.getVoteDetails)
+      .mockImplementationOnce(async () => {
+        await firstVoteGate
+        return {
+          target: targetMember,
+          approveVoters: [staffVoter1],
+          rejectVoters: []
+        }
+      })
+      .mockResolvedValueOnce({
+        target: targetMember,
+        approveVoters: [staffVoter1, staffVoter2],
+        rejectVoters: []
+      })
+
+    const firstExecution = sut.execute(createInput({ voter: staffVoter1 }))
+    const secondExecution = sut.execute(createInput({ voter: staffVoter2 }))
+
+    releaseFirstVoteDetails()
+    await Promise.all([firstExecution, secondExecution])
+
+    expect(banUserProvider.ban).toHaveBeenCalledTimes(1)
+    expect(autoBanVoteProvider.finishVote).toHaveBeenCalledTimes(1)
+  })
 })
