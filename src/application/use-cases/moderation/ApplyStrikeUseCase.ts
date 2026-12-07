@@ -1,9 +1,10 @@
 import { inject, injectable } from 'tsyringe'
 
+import type { Member } from '@/domain/value-objects'
+
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
 import { type MemberInfoInterface, type BanUserInterface, type MemberRoleInterface, type StrikeAuditLogInterface, type StrikeConfigInterface, type StrikeLevelDto, type UseCaseInterface, type StrikeAction, StrikeActionType } from '@/application/contracts'
 import { Exception, ForbiddenException, InvalidArgumentException } from '@/domain/errors'
-import { Member } from '@/domain/value-objects'
 
 export interface ApplyStrikeUseCaseInput {
   readonly targetUser: Member
