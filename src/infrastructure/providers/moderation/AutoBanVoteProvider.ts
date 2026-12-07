@@ -77,12 +77,12 @@ export class AutoBanVoteProvider implements AutoBanVoteInterface {
 
     if (!targetMemberId) return null
 
-    const { approveVotes, rejectVotes } = this.countVotes(voteMessage)
+    const { approveVoters, rejectVoters } = await this.extractVoters(voteMessage, guildId)
 
     return {
       target: Member.create(targetMemberId, guildId),
-      approveVotes,
-      rejectVotes
+      approveVoters,
+      rejectVoters
     }
   }
 
@@ -136,21 +136,32 @@ export class AutoBanVoteProvider implements AutoBanVoteInterface {
     return memberIdMatch ? memberIdMatch[1] : null
   }
 
-  private countVotes(message: Message): { approveVotes: number; rejectVotes: number } {
-    let approveVotes = 0
-    let rejectVotes = 0
+  private async extractVoters(
+    message: Message,
+    guildId: GuildId
+  ): Promise<{ approveVoters: ReadonlyArray<Member>; rejectVoters: ReadonlyArray<Member> }> {
+    let approveVoters: ReadonlyArray<Member> = []
+    let rejectVoters: ReadonlyArray<Member> = []
 
     for (const reaction of message.reactions.cache.values()) {
-      const voteCount = reaction.me ? Math.max(0, reaction.count - 1) : reaction.count
+      if (reaction.emoji.name !== '✅' && reaction.emoji.name !== '❌') {
+        continue
+      }
+
+      const users = await reaction.users.fetch()
+      const voters = Array
+        .from(users.values())
+        .filter(user => !user.bot)
+        .map(user => Member.create(user.id, guildId))
 
       if (reaction.emoji.name === '✅') {
-        approveVotes = voteCount
-      } else if (reaction.emoji.name === '❌') {
-        rejectVotes = voteCount
+        approveVoters = voters
+      } else {
+        rejectVoters = voters
       }
     }
 
-    return { approveVotes, rejectVotes }
+    return { approveVoters, rejectVoters }
   }
 
 }
