@@ -5,7 +5,7 @@ import type { MemberRoleInterface } from '@/application/contracts/common/MemberR
 import type { Member } from '@/domain/value-objects'
 import type { Client } from 'discordx'
 
-import { ForbiddenException } from '@/domain/errors'
+import { ForbiddenException, NotFoundException } from '@/domain/errors'
 import { TOKENS } from '@/infrastructure/container/tokens'
 
 @injectable()
@@ -56,7 +56,7 @@ export class MemberRoleProvider implements MemberRoleInterface {
       return await this.client.guilds.fetch(member.guildId)
     } catch (error) {
       if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownGuild) {
-        throw new ForbiddenException('Servidor não encontrado')
+        throw new NotFoundException('Servidor não encontrado')
       }
 
       throw error
@@ -66,10 +66,10 @@ export class MemberRoleProvider implements MemberRoleInterface {
   private async getMember(member: Member): Promise<GuildMember> {
     try {
       const guild = await this.getGuild(member)
-      return guild.members.fetch({ user: member.id })
+      return await guild.members.fetch({ user: member.id })
     } catch (error) {
       if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMember) {
-        throw new ForbiddenException('Usuário não encontrado')
+        throw new NotFoundException('Usuário não encontrado')
       }
 
       throw error
