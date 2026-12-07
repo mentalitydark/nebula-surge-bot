@@ -1,4 +1,5 @@
 export * from './AutoBanConfigProvider'
+export * from './AutoBanVoteProvider'
 export * from './BanAuditLogProvider'
 export * from './BanUserProvider'
 export * from './MemberMessageCleanerProvider'
