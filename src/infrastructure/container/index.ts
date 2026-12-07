@@ -5,7 +5,7 @@ import type {
   DiscordLogInterface, LoggerInterface, SendEmbedMessageInterface,
   BanUserInterface, BanAuditLogInterface, MemberRoleInterface,
   StrikeConfigInterface, StrikeAuditLogInterface, AutoBanConfigInterface,
-  MemberInfoInterface
+  AutoBanVoteInterface, MemberInfoInterface
 } from '@/application/contracts'
 
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
@@ -14,7 +14,7 @@ import {
   BanUserProvider, ConsoleLoggerProvider, DiscordLogProvider,
   SendEmbedMessageProvider, BanAuditLogProvider, MemberRoleProvider,
   StrikeConfigProvider, StrikeAuditLogProvider, AutoBanConfigProvider,
-  MemberInfoProvider
+  AutoBanVoteProvider, MemberInfoProvider
 } from '@/infrastructure/providers'
 
 import { TOKENS } from './tokens'
@@ -36,6 +36,7 @@ export function setupContainer(client: Client): void {
   container.registerSingleton<StrikeConfigInterface>(APPLICATION_TOKENS.StrikeConfigInterface, StrikeConfigProvider)
   container.registerSingleton<StrikeAuditLogInterface>(APPLICATION_TOKENS.StrikeAuditLogInterface, StrikeAuditLogProvider)
   container.registerSingleton<AutoBanConfigInterface>(APPLICATION_TOKENS.AutoBanConfigInterface, AutoBanConfigProvider)
+  container.registerSingleton<AutoBanVoteInterface>(APPLICATION_TOKENS.AutoBanVoteInterface, AutoBanVoteProvider)
   // Use Cases
   container.registerSingleton<ApplyStrikeUseCase>(APPLICATION_TOKENS.ApplyStrikeUseCase, ApplyStrikeUseCase)
   container.registerSingleton<SendAuditLogUseCase>(APPLICATION_TOKENS.SendAuditLogUseCase, SendAuditLogUseCase)
