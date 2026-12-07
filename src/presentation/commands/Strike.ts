@@ -52,13 +52,19 @@ export class Strike {
 
     if (action.action === StrikeActionType.NOTHING) {
       await interaction.editReply({ embeds: [createEmbed({ description: 'Nada foi alterado', color: colors.warning })] })
+      return
     }
 
     if (action.action === StrikeActionType.BANNED) {
       await interaction.editReply({ embeds: [createEmbed({ description: 'O usuário foi banido', color: colors.danger })] })
+      return
     }
 
-    await interaction.editReply({ embeds: [createEmbed({ description: 'Strike aplicado com sucesso', color: colors.success })] })
+    const message = action.action === StrikeActionType.ADDED
+      ? 'Strike aplicado com sucesso'
+      : 'Strike removido com sucesso'
+
+    await interaction.editReply({ embeds: [createEmbed({ description: message, color: colors.success })] })
   }
 
 }
