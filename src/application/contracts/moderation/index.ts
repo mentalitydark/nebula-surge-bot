@@ -1,4 +1,5 @@
 export * from './AutoBanConfigInterface'
+export * from './AutoBanVoteInterface'
 export * from './BanAuditLogInterface'
 export * from './BanUserInterface'
 export * from './MemberMessageCleanerInterface'
