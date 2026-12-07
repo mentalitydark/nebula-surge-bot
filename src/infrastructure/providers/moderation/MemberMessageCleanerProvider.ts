@@ -1,9 +1,9 @@
 import { inject, injectable } from 'tsyringe'
 
-
 import type { MemberMessageCleanerInterface } from '@/application/contracts'
 import type { Member } from '@/domain/value-objects'
-import type { Client, Guild, GuildMember, NonThreadGuildBasedChannel } from 'discord.js'
+import type { Guild, GuildMember, NonThreadGuildBasedChannel } from 'discord.js'
+import type { Client } from 'discordx'
 
 import { TOKENS } from '@/infrastructure/container/tokens'
 
