@@ -31,7 +31,7 @@ export class ApplyStrikeUseCase implements UseCaseInterface<ApplyStrikeUseCaseIn
   public async execute({ targetUser, executorUser, reason, increment }: ApplyStrikeUseCaseInput): Promise<StrikeAction> {
     await this.validateTargetUser(targetUser, executorUser)
 
-    const levels = await this.strikeConfigProvider.getStrikeLevels(targetUser.getGuildId())
+    const levels = await this.strikeConfigProvider.getStrikeLevels(targetUser.guildId)
     if (!levels || levels.length === 0) throw new InvalidArgumentException('Configuração de advertências não encontrada')
 
     const memberRolesIds = await this.memberRoleProvider.getRolesIds(targetUser)
@@ -52,10 +52,10 @@ export class ApplyStrikeUseCase implements UseCaseInterface<ApplyStrikeUseCaseIn
   }
 
   private async validateTargetUser(targetUser: Member, executorUser: Member): Promise<void> {
-    if (targetUser.getId().getValue() === executorUser.getId().getValue()) throw new ForbiddenException('Não é possível aplicar uma advertência a si mesmo')
-    if (targetUser.getGuildId() !== executorUser.getGuildId()) throw new ForbiddenException('Não é possível aplicar uma advertência a um membro de outro servidor')
+    if (targetUser.id === executorUser.id) throw new ForbiddenException('Não é possível aplicar uma advertência a si mesmo')
+    if (targetUser.guildId !== executorUser.guildId) throw new ForbiddenException('Não é possível aplicar uma advertência a um membro de outro servidor')
 
-    const memberInfo = await this.memberInfoProvider.getMemberInfo(Member.create(targetUser.id, targetUser.guildId))
+    const memberInfo = await this.memberInfoProvider.getMemberInfo(targetUser)
 
     if (!memberInfo) throw new Exception('Membro não encontrado')
     if (memberInfo.isBot) throw new ForbiddenException('Não é possível aplicar uma advertência a um bot')
@@ -70,11 +70,11 @@ export class ApplyStrikeUseCase implements UseCaseInterface<ApplyStrikeUseCaseIn
     }
 
     if (currentLevel && !increment) {
-      const newLevel = await this.strikeConfigProvider.getPreviousStrikeLevel(targetUser.getGuildId(), currentLevel.level)
+      const newLevel = await this.strikeConfigProvider.getPreviousStrikeLevel(targetUser.guildId, currentLevel.level)
       return { action: StrikeActionType.REMOVED, currentLevel, newLevel }
     }
 
-    const newLevel = await this.strikeConfigProvider.getNextStrikeLevel(targetUser.getGuildId(), currentLevel?.level ?? 0)
+    const newLevel = await this.strikeConfigProvider.getNextStrikeLevel(targetUser.guildId, currentLevel?.level ?? 0)
     return !newLevel ? { action: StrikeActionType.BANNED } : { action: StrikeActionType.ADDED, currentLevel, newLevel }
   }
 
@@ -88,8 +88,8 @@ export class ApplyStrikeUseCase implements UseCaseInterface<ApplyStrikeUseCaseIn
 
   private async ban(targetUser: Member, reason: string): Promise<void> {
     await this.banUserProvider.ban({
-      guildId: targetUser.getGuildId(),
-      userId: targetUser.getId().getValue(),
+      guildId: targetUser.guildId,
+      userId: targetUser.id,
       deleteMessageSeconds: 0,
       reason: 'Banido por acumular advertências. Motivo: ' + reason
     })

@@ -35,11 +35,11 @@ export class MemberRoleProvider implements MemberRoleInterface {
   }
 
   private async getGuild(member: Member): Promise<Guild> {
-    return await this.client.guilds.fetch(member.getGuildId())
+    return await this.client.guilds.fetch(member.guildId)
   }
 
   private async getMember(member: Member): Promise<GuildMember> {
     const guild = await this.getGuild(member)
-    return guild.members.fetch({ user: member.getId().getValue() })
+    return guild.members.fetch({ user: member.id })
   }
 }
