@@ -17,8 +17,8 @@ export interface PublishAutoBanVoteDto {
 
 export interface AutoBanVoteDetailsDto {
   readonly target: Member
-  readonly approveVotes: number
-  readonly rejectVotes: number
+  readonly approveVoters: ReadonlyArray<Member>
+  readonly rejectVoters: ReadonlyArray<Member>
 }
 
 export interface FinishAutoBanVoteDto {
