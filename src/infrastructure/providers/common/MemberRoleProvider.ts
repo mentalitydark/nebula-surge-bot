@@ -38,10 +38,10 @@ export class MemberRoleProvider implements MemberRoleInterface {
     }
   }
 
-  public async removeRoles(member: Member, roleId: ReadonlyArray<string>, reason?: string): Promise<void> {
+  public async removeRoles(member: Member, rolesId: ReadonlyArray<string>, reason?: string): Promise<void> {
     try {
       const guildMember = await this.getMember(member)
-      await guildMember.roles.remove(roleId, reason)
+      await Promise.allSettled(rolesId.map(roleId => guildMember.roles.remove(roleId, reason)))
     } catch (error) {
       if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.MissingPermissions) {
         throw new ForbiddenException('Permissões insuficientes para remover o cargo do usuário')
