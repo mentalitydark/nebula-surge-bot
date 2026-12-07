@@ -4,6 +4,8 @@ export const APPLICATION_TOKENS = {
   SendAuditLogUseCase: Symbol.for('SendAuditLogUseCase'),
   SendEmbedMessageUseCase: Symbol.for('SendEmbedMessageUseCase'),
   BanUserUseCase: Symbol.for('BanUserUseCase'),
+  TriggerAutoBanVoteUseCase: Symbol.for('TriggerAutoBanVoteUseCase'),
+  ProcessAutoBanVoteUseCase: Symbol.for('ProcessAutoBanVoteUseCase'),
   // Common
   MemberInfoInterface: Symbol.for('MemberInfoInterface'),
   MemberRoleInterface: Symbol.for('MemberRoleInterface'),
@@ -19,4 +21,5 @@ export const APPLICATION_TOKENS = {
   StrikeAuditLogInterface: Symbol.for('StrikeAuditLogInterface'),
   AutoBanConfigInterface: Symbol.for('AutoBanConfigInterface'),
   AutoBanVoteInterface: Symbol.for('AutoBanVoteInterface'),
+  MemberMessageCleanerInterface: Symbol.for('MemberMessageCleanerInterface'),
 } as const

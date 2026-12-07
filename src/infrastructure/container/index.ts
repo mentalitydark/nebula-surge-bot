@@ -5,16 +5,19 @@ import type {
   DiscordLogInterface, LoggerInterface, SendEmbedMessageInterface,
   BanUserInterface, BanAuditLogInterface, MemberRoleInterface,
   StrikeConfigInterface, StrikeAuditLogInterface, AutoBanConfigInterface,
-  AutoBanVoteInterface, MemberInfoInterface
+  AutoBanVoteInterface, MemberInfoInterface, MemberMessageCleanerInterface
 } from '@/application/contracts'
 
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
-import { ApplyStrikeUseCase, BanUserUseCase, SendAuditLogUseCase, SendEmbedMessageUseCase } from '@/application/use-cases'
+import {
+  ApplyStrikeUseCase, BanUserUseCase, ProcessAutoBanVoteUseCase,
+  SendAuditLogUseCase, SendEmbedMessageUseCase, TriggerAutoBanVoteUseCase
+} from '@/application/use-cases'
 import {
   BanUserProvider, ConsoleLoggerProvider, DiscordLogProvider,
   SendEmbedMessageProvider, BanAuditLogProvider, MemberRoleProvider,
   StrikeConfigProvider, StrikeAuditLogProvider, AutoBanConfigProvider,
-  AutoBanVoteProvider, MemberInfoProvider
+  AutoBanVoteProvider, MemberInfoProvider, MemberMessageCleanerProvider
 } from '@/infrastructure/providers'
 
 import { TOKENS } from './tokens'
@@ -37,11 +40,14 @@ export function setupContainer(client: Client): void {
   container.registerSingleton<StrikeAuditLogInterface>(APPLICATION_TOKENS.StrikeAuditLogInterface, StrikeAuditLogProvider)
   container.registerSingleton<AutoBanConfigInterface>(APPLICATION_TOKENS.AutoBanConfigInterface, AutoBanConfigProvider)
   container.registerSingleton<AutoBanVoteInterface>(APPLICATION_TOKENS.AutoBanVoteInterface, AutoBanVoteProvider)
+  container.registerSingleton<MemberMessageCleanerInterface>(APPLICATION_TOKENS.MemberMessageCleanerInterface, MemberMessageCleanerProvider)
   // Use Cases
   container.registerSingleton<ApplyStrikeUseCase>(APPLICATION_TOKENS.ApplyStrikeUseCase, ApplyStrikeUseCase)
   container.registerSingleton<SendAuditLogUseCase>(APPLICATION_TOKENS.SendAuditLogUseCase, SendAuditLogUseCase)
   container.registerSingleton<SendEmbedMessageUseCase>(APPLICATION_TOKENS.SendEmbedMessageUseCase, SendEmbedMessageUseCase)
   container.registerSingleton<BanUserUseCase>(APPLICATION_TOKENS.BanUserUseCase, BanUserUseCase)
+  container.registerSingleton<TriggerAutoBanVoteUseCase>(APPLICATION_TOKENS.TriggerAutoBanVoteUseCase, TriggerAutoBanVoteUseCase)
+  container.registerSingleton<ProcessAutoBanVoteUseCase>(APPLICATION_TOKENS.ProcessAutoBanVoteUseCase, ProcessAutoBanVoteUseCase)
 
   container.registerInstance<Client>(TOKENS.DiscordClient, client)
 }
