@@ -21,6 +21,8 @@ export interface ProcessAutoBanVoteUseCaseInput {
 @injectable()
 export class ProcessAutoBanVoteUseCase implements UseCaseInterface<ProcessAutoBanVoteUseCaseInput, Promise<void>> {
 
+  private readonly processingVoteIds = new Set<string>()
+
   public constructor(
     @inject(APPLICATION_TOKENS.AutoBanConfigInterface)
     private readonly autoBanConfigProvider: AutoBanConfigInterface,
@@ -35,6 +37,20 @@ export class ProcessAutoBanVoteUseCase implements UseCaseInterface<ProcessAutoBa
   ) { }
 
   public async execute({ voter, channelId, messageId }: ProcessAutoBanVoteUseCaseInput): Promise<void> {
+    if (this.processingVoteIds.has(messageId)) {
+      return
+    }
+
+    this.processingVoteIds.add(messageId)
+
+    try {
+      await this.processVote({ voter, channelId, messageId })
+    } finally {
+      this.processingVoteIds.delete(messageId)
+    }
+  }
+
+  private async processVote({ voter, channelId, messageId }: ProcessAutoBanVoteUseCaseInput) {
     const config = await this.autoBanConfigProvider.getConfig(voter.guildId)
 
     if (channelId !== config.voteChannelId) {
