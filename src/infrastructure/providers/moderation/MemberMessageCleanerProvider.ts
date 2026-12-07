@@ -67,7 +67,9 @@ export class MemberMessageCleanerProvider implements MemberMessageCleanerInterfa
 
     return Array
       .from(channels.values())
-      .filter((channel) => channel && channel.isTextBased() && channel.permissionsFor(member)?.has('SendMessages')) as NonThreadGuildBasedChannel[]
+      .filter((channel): channel is NonThreadGuildBasedChannel =>
+        Boolean(channel && channel.isTextBased() && channel.permissionsFor(member)?.has('SendMessages'))
+      )
   }
 
 }
