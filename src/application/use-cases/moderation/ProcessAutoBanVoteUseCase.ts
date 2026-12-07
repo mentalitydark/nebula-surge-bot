@@ -2,6 +2,7 @@ import { inject, injectable } from 'tsyringe'
 
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
 import {
+  type AutoBanConfigDto,
   type AutoBanConfigInterface,
   AutoBanVoteDecision,
   type AutoBanVoteInterface,
@@ -18,10 +19,15 @@ export interface ProcessAutoBanVoteUseCaseInput {
   readonly messageId: string
 }
 
+interface VoteQueueEntry {
+  tail: Promise<void>
+  finished: boolean
+}
+
 @injectable()
 export class ProcessAutoBanVoteUseCase implements UseCaseInterface<ProcessAutoBanVoteUseCaseInput, Promise<void>> {
 
-  private readonly processingVoteIds = new Set<string>()
+  private readonly voteQueues = new Map<string, VoteQueueEntry>()
 
   public constructor(
     @inject(APPLICATION_TOKENS.AutoBanConfigInterface)
@@ -37,20 +43,6 @@ export class ProcessAutoBanVoteUseCase implements UseCaseInterface<ProcessAutoBa
   ) { }
 
   public async execute({ voter, channelId, messageId }: ProcessAutoBanVoteUseCaseInput): Promise<void> {
-    if (this.processingVoteIds.has(messageId)) {
-      return
-    }
-
-    this.processingVoteIds.add(messageId)
-
-    try {
-      await this.processVote({ voter, channelId, messageId })
-    } finally {
-      this.processingVoteIds.delete(messageId)
-    }
-  }
-
-  private async processVote({ voter, channelId, messageId }: ProcessAutoBanVoteUseCaseInput) {
     const config = await this.autoBanConfigProvider.getConfig(voter.guildId)
 
     if (channelId !== config.voteChannelId) {
@@ -63,10 +55,54 @@ export class ProcessAutoBanVoteUseCase implements UseCaseInterface<ProcessAutoBa
       return
     }
 
+    await this.enqueueByMessageId(messageId, async entry => {
+      if (entry.finished) {
+        return
+      }
+
+      const wasFinished = await this.processVote(voter, channelId, messageId, config)
+
+      if (wasFinished) {
+        entry.finished = true
+      }
+    })
+  }
+
+  private async enqueueByMessageId(
+    messageId: string,
+    task: (entry: VoteQueueEntry) => Promise<void>
+  ): Promise<void> {
+    const entry = this.voteQueues.get(messageId) ?? {
+      tail: Promise.resolve(),
+      finished: false
+    }
+
+    const currentTask = entry.tail
+      .catch(() => undefined)
+      .then(() => task(entry))
+
+    entry.tail = currentTask
+    this.voteQueues.set(messageId, entry)
+
+    try {
+      await currentTask
+    } finally {
+      if (entry.tail === currentTask) {
+        this.voteQueues.delete(messageId)
+      }
+    }
+  }
+
+  private async processVote(
+    voter: Member,
+    channelId: string,
+    messageId: string,
+    config: AutoBanConfigDto
+  ): Promise<boolean> {
     const voteDetails = await this.autoBanVoteProvider.getVoteDetails(voter.guildId, channelId, messageId)
 
     if (!voteDetails) {
-      return
+      return false
     }
 
     const staffStatusByMemberId = new Map<string, boolean>([[voter.id, true]])
@@ -77,13 +113,13 @@ export class ProcessAutoBanVoteUseCase implements UseCaseInterface<ProcessAutoBa
     const hasReachedRejectThreshold = rejectVotes >= config.minimumVotes
 
     if (!hasReachedApproveThreshold && !hasReachedRejectThreshold) {
-      return
+      return false
     }
 
     const memberInfo = await this.memberInfoProvider.getMemberInfo(voteDetails.target)
 
     if (!memberInfo) {
-      return
+      return false
     }
 
     if (hasReachedApproveThreshold) {
@@ -102,7 +138,7 @@ export class ProcessAutoBanVoteUseCase implements UseCaseInterface<ProcessAutoBa
         decision: AutoBanVoteDecision.BANNED
       })
 
-      return
+      return true
     }
 
     await this.memberRoleProvider.removeRoles(
@@ -118,6 +154,8 @@ export class ProcessAutoBanVoteUseCase implements UseCaseInterface<ProcessAutoBa
       restrictedRoleId: config.restrictedRoleId,
       decision: AutoBanVoteDecision.CANCELED
     })
+
+    return true
   }
 
   private async countStaffVotes(
