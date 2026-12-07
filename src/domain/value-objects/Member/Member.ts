@@ -1,6 +1,6 @@
 import type { GuildId } from '@/domain/types'
 
-import { UserId } from '@/domain/value-objects'
+import { UserId } from '@/domain/value-objects/UserId'
 
 export class Member {
   private readonly _id: UserId
@@ -20,14 +20,6 @@ export class Member {
   }
 
   public get guildId(): GuildId {
-    return this._guildId
-  }
-
-  public getId(): UserId {
-    return this._id
-  }
-
-  public getGuildId(): GuildId {
     return this._guildId
   }
 }
