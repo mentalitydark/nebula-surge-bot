@@ -17,7 +17,7 @@ import { Exception, ForbiddenException, InvalidArgumentException } from '@/domai
 import { HexColor, Image } from '@/domain/value-objects'
 import { channelsId } from '@/infrastructure/config'
 import { colors } from '@/presentation/constants'
-import { StaffOnlyMiddleware, OnErrorModalSubmitMiddleware } from '@/presentation/middlewares'
+import { StaffOnlyMiddleware } from '@/presentation/middlewares'
 
 @Discord()
 @injectable()
@@ -83,7 +83,6 @@ export class SendMessage {
   }
 
   @ModalComponent({ id: 'SendMessageModal' })
-  @Guard(OnErrorModalSubmitMiddleware)
   public async handleModalSubmit(interaction: ModalSubmitInteraction) {
     const rolesNotification = interaction.fields.getSelectedRoles('roleNotification', true)
     const channels = interaction.fields.getSelectedChannels('channel', true, [ChannelType.GuildText])
