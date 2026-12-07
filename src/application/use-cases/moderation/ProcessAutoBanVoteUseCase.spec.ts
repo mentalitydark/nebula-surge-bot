@@ -260,4 +260,20 @@ describe('ProcessAutoBanVoteUseCase', () => {
       decision: AutoBanVoteDecision.BANNED
     })
   })
+
+  it('deve chamar ban e finishVote somente uma vez ao ter concorrência de votos', async () => {
+    vi.mocked(autoBanVoteProvider.getVoteDetails).mockResolvedValue({
+      target: targetMember,
+      approveVoters: [staffVoter1, staffVoter2],
+      rejectVoters: [staffVoter1, staffVoter2]
+    })
+
+    await Promise.all([
+      sut.execute(createInput()),
+      sut.execute(createInput())
+    ])
+
+    expect(banUserProvider.ban).toHaveBeenCalledTimes(1)
+    expect(autoBanVoteProvider.finishVote).toHaveBeenCalledTimes(1)
+  })
 })
