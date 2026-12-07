@@ -1,10 +1,11 @@
+import { DiscordAPIError, RESTJSONErrorCodes, type Guild, type GuildMember } from 'discord.js'
 import { inject, injectable } from 'tsyringe'
 
 import type { MemberRoleInterface } from '@/application/contracts/common/MemberRoleInterface'
 import type { Member } from '@/domain/value-objects'
-import type { Guild, GuildMember } from 'discord.js'
 import type { Client } from 'discordx'
 
+import { ForbiddenException } from '@/domain/errors'
 import { TOKENS } from '@/infrastructure/container/tokens'
 
 @injectable()
@@ -25,21 +26,53 @@ export class MemberRoleProvider implements MemberRoleInterface {
   }
 
   public async addRole(member: Member, roleId: string, reason: string): Promise<void> {
-    const guildMember = await this.getMember(member)
-    await guildMember.roles.add(roleId, reason)
+    try {
+      const guildMember = await this.getMember(member)
+      await guildMember.roles.add(roleId, reason)
+    } catch (error) {
+      if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.MissingPermissions) {
+        throw new ForbiddenException('Permissões insuficientes para adicionar o cargo ao usuário')
+      }
+
+      throw error
+    }
   }
 
   public async removeRoles(member: Member, roleId: ReadonlyArray<string>, reason?: string): Promise<void> {
-    const guildMember = await this.getMember(member)
-    await guildMember.roles.remove(roleId, reason)
+    try {
+      const guildMember = await this.getMember(member)
+      await guildMember.roles.remove(roleId, reason)
+    } catch (error) {
+      if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.MissingPermissions) {
+        throw new ForbiddenException('Permissões insuficientes para remover o cargo do usuário')
+      }
+
+      throw error
+    }
   }
 
   private async getGuild(member: Member): Promise<Guild> {
-    return await this.client.guilds.fetch(member.guildId)
+    try {
+      return await this.client.guilds.fetch(member.guildId)
+    } catch (error) {
+      if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownGuild) {
+        throw new ForbiddenException('Servidor não encontrado')
+      }
+
+      throw error
+    }
   }
 
   private async getMember(member: Member): Promise<GuildMember> {
-    const guild = await this.getGuild(member)
-    return guild.members.fetch({ user: member.id })
+    try {
+      const guild = await this.getGuild(member)
+      return guild.members.fetch({ user: member.id })
+    } catch (error) {
+      if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMember) {
+        throw new ForbiddenException('Usuário não encontrado')
+      }
+
+      throw error
+    }
   }
 }
