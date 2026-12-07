@@ -6,6 +6,7 @@ export const APPLICATION_TOKENS = {
   BanUserUseCase: Symbol.for('BanUserUseCase'),
   TriggerAutoBanVoteUseCase: Symbol.for('TriggerAutoBanVoteUseCase'),
   ProcessAutoBanVoteUseCase: Symbol.for('ProcessAutoBanVoteUseCase'),
+  RemoveMessageAuditUseCase: Symbol.for('RemoveMessageAuditUseCase'),
   // Common
   MemberInfoInterface: Symbol.for('MemberInfoInterface'),
   MemberRoleInterface: Symbol.for('MemberRoleInterface'),
@@ -22,4 +23,6 @@ export const APPLICATION_TOKENS = {
   AutoBanConfigInterface: Symbol.for('AutoBanConfigInterface'),
   AutoBanVoteInterface: Symbol.for('AutoBanVoteInterface'),
   MemberMessageCleanerInterface: Symbol.for('MemberMessageCleanerInterface'),
+  MessageModerationInterface: Symbol.for('MessageModerationInterface'),
+  RemovedMessageAuditLogInterface: Symbol.for('RemovedMessageAuditLogInterface'),
 } as const
