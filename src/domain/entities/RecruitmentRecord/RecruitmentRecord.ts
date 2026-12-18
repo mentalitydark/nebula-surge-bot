@@ -1,0 +1,71 @@
+import { InvalidArgumentException, InvalidDateException } from "@/domain/errors";
+import { Image, Platform, UserId } from "@/domain/value-objects";
+
+export interface RecruitmentRecordProps {
+  recruiterId: UserId;
+  invitedUserId?: UserId;
+  inGameNick: string;
+  platforms: Platform[];
+  screenshot: Image;
+  createdAt?: Date;
+}
+
+export class RecruitmentRecord {
+  public readonly recruiterId: UserId;
+  public readonly invitedUserId?: UserId;
+  public readonly inGameNick: string;
+  public readonly platforms: Platform[];
+  public readonly screenshot: Image;
+  public readonly createdAt: Date;
+
+  public constructor(dto: RecruitmentRecordProps) {
+    this.recruiterId = dto.recruiterId;
+    this.invitedUserId = dto.invitedUserId;
+    this.inGameNick = dto.inGameNick;
+    this.platforms = dto.platforms;
+    this.screenshot = dto.screenshot;
+    this.createdAt = dto.createdAt ?? new Date();
+
+    this.validateGameNick();
+    this.validatePlatforms();
+    this.validateCreatedAt();
+    this.validateRecruiterId();
+  }
+
+  public static create(dto: RecruitmentRecordProps): RecruitmentRecord {
+    return new RecruitmentRecord(dto);
+  }
+
+  private validateRecruiterId(): void {
+    if (!this.recruiterId) {
+      throw new InvalidArgumentException("Recrutador não pode estar vazio");
+    }
+  }
+
+  private validateGameNick(): void {
+    if (!this.inGameNick || this.inGameNick.trim().length === 0) {
+      throw new InvalidArgumentException("Nickname do jogo não pode estar vazio");
+    }
+  }
+
+  private validatePlatforms(): void {
+    if (!this.platforms || this.platforms.length === 0) {
+      throw new InvalidArgumentException("Plataformas não podem estar vazias");
+    }
+  }
+
+  private validateCreatedAt(): void {
+    if (!this.createdAt || !(this.createdAt instanceof Date) || Number.isNaN(this.createdAt.getTime())) {
+      throw new InvalidDateException();
+    }
+
+    if (this.createdAt.getTime() > new Date().getTime()) {
+      throw new InvalidDateException("Data de criação não pode ser no futuro");
+    }
+
+    if (this.createdAt.getTime() <= new Date(0).getTime()) {
+      throw new InvalidDateException("Data de criação não pode ser anterior a 1970");
+    }
+  }
+
+}
