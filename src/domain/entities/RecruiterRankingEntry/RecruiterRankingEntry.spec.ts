@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { RecruiterRankingEntry } from "./RecruiterRankingEntry";
 import { UserId } from "@/domain/value-objects";
+import { InvalidArgumentException, RangeException } from "@/domain/errors";
 
 describe("RecruiterRankingEntry", () => {
   let userId: UserId;
@@ -33,25 +34,12 @@ describe("RecruiterRankingEntry", () => {
     expect(entry.totalRecruits).toBe(2);
   });
 
-  it("deve permitir decrementos de recrutamentos", () => {
-    const entry = new RecruiterRankingEntry(userId, 2);
-
-    expect(entry.totalRecruits).toBe(2);
-
-    entry.decrementRecruits();
-    expect(entry.totalRecruits).toBe(1);
-
-    entry.decrementRecruits().decrementRecruits();
-    expect(entry.totalRecruits).toBe(0);
+  it("não deve permitir que o total de recrutamentos seja negativo", () => {
+    expect(() => new RecruiterRankingEntry(userId, -10)).toThrow(RangeException);
   });
 
-  it("não deve permitir que o total de recrutamentos seja negativo", () => {
-    const entry = new RecruiterRankingEntry(userId, 0);
-
-    expect(entry.totalRecruits).toBe(0);
-
-    entry.decrementRecruits();
-    expect(entry.totalRecruits).toBe(0);
+  it("não deve permitir que o total de recrutamentos seja não inteiro", () => {
+    expect(() => new RecruiterRankingEntry(userId, 1.5)).toThrow(InvalidArgumentException);
   });
 
   it("deve inicializar com total de recrutamentos fornecido", () => {
