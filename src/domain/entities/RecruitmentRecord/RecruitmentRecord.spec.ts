@@ -1,7 +1,7 @@
 import { describe, beforeEach, it, expect } from "vitest";
 import { Image, Platform, UserId } from "@/domain/value-objects";
 import { RecruitmentRecord, RecruitmentRecordProps } from "./RecruitmentRecord";
-import { InvalidDateException } from "@/domain/errors";
+import { InvalidArgumentException, InvalidDateException } from "@/domain/errors";
 
 describe("RecruitmentRecord", () => {
   let recruitmentDto: RecruitmentRecordProps;
@@ -12,7 +12,7 @@ describe("RecruitmentRecord", () => {
       invitedUserId: UserId.create("456"),
       inGameNick: "TestNick",
       platforms: [Platform.PC],
-      screenshot: {} as Image,
+      screenshot: new Image('https://cdn.pixabay.com/photo/2026/12/01/11/47/11-47-34-584_1280.jpg', 'image/png', 1),
       createdAt: new Date(),
     };
   });
@@ -30,16 +30,27 @@ describe("RecruitmentRecord", () => {
     expect(recruitmentRecord.createdAt).toEqual(recruitmentDto.createdAt);
   });
 
+  it("deve criar um registro de recrutamento sem invitedUserId", () => {
+    recruitmentDto.invitedUserId = undefined;
+
+    const recruitmentRecord = RecruitmentRecord.create(recruitmentDto);
+
+    expect(recruitmentRecord).toBeInstanceOf(RecruitmentRecord);
+    expect(recruitmentRecord.invitedUserId).toBeUndefined();
+  });
+
   it("deve lançar um erro se as plataformas estiverem vazias", () => {
     recruitmentDto.platforms = [];
 
-    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow("Plataformas não podem estar vazias");
+    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow(InvalidArgumentException);
   });
 
   it("deve lançar um erro se o nickname do jogo estiver vazio", () => {
     recruitmentDto.inGameNick = "";
+    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow(InvalidArgumentException);
 
-    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow("Nickname do jogo não pode estar vazio");
+    recruitmentDto.inGameNick = "   ";
+    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow(InvalidArgumentException);
   });
 
   it("deve lançar um erro se a data de criação for inválida", () => {
@@ -54,10 +65,24 @@ describe("RecruitmentRecord", () => {
   });
 
   it("deve lançar um erro se o recrutador não for fornecido", () => {
-    //@ts-ignore
-    delete recruitmentDto.recruiterId;
+    recruitmentDto.recruiterId = undefined as unknown as UserId;
 
-    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow("Recrutador não pode estar vazio");
+    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow(InvalidArgumentException);
   });
+
+  it("deve lançar um erro se o screenshot não for fornecido", () => {
+    recruitmentDto.screenshot = undefined as unknown as Image;
+
+    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow(InvalidArgumentException);
+  });
+
+  it("deve criar um registro de recrutamento válido com a data atual", () => {
+    recruitmentDto.createdAt = undefined;
+
+    const recruitmentRecord = RecruitmentRecord.create(recruitmentDto);
+
+    expect(recruitmentRecord).toBeInstanceOf(RecruitmentRecord);
+    expect(recruitmentRecord.createdAt).toBeInstanceOf(Date);
+  })
 
 });
