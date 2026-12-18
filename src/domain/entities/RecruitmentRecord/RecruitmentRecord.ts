@@ -5,7 +5,7 @@ export interface RecruitmentRecordProps {
   recruiterId: UserId;
   invitedUserId?: UserId;
   inGameNick: string;
-  platforms: Platform[];
+  platforms: readonly Platform[];
   screenshot: Image;
   createdAt?: Date;
 }
@@ -14,15 +14,15 @@ export class RecruitmentRecord {
   public readonly recruiterId: UserId;
   public readonly invitedUserId?: UserId;
   public readonly inGameNick: string;
-  public readonly platforms: Platform[];
+  public readonly platforms: readonly Platform[];
   public readonly screenshot: Image;
   public readonly createdAt: Date;
 
   public constructor(dto: RecruitmentRecordProps) {
     this.recruiterId = dto.recruiterId;
     this.invitedUserId = dto.invitedUserId;
-    this.inGameNick = dto.inGameNick;
-    this.platforms = dto.platforms;
+    this.inGameNick = dto.inGameNick.trim();
+    this.platforms = Array.from(new Set(dto.platforms));
     this.screenshot = dto.screenshot;
     this.createdAt = dto.createdAt ?? new Date();
 
@@ -30,6 +30,7 @@ export class RecruitmentRecord {
     this.validatePlatforms();
     this.validateCreatedAt();
     this.validateRecruiterId();
+    this.validateScreenshot();
   }
 
   public static create(dto: RecruitmentRecordProps): RecruitmentRecord {
@@ -51,6 +52,12 @@ export class RecruitmentRecord {
   private validatePlatforms(): void {
     if (!this.platforms || this.platforms.length === 0) {
       throw new InvalidArgumentException("Plataformas não podem estar vazias");
+    }
+  }
+
+  private validateScreenshot(): void {
+    if (!this.screenshot) {
+      throw new InvalidArgumentException("Screenshot não pode estar vazio");
     }
   }
 
