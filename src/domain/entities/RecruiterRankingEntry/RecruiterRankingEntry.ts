@@ -1,12 +1,15 @@
+import { InvalidArgumentException, RangeException } from "@/domain/errors";
 import { UserId } from "@/domain/value-objects";
 
 export class RecruiterRankingEntry {
   public readonly recruiterId: UserId
-  public _totalRecruits: number
+  private _totalRecruits: number
 
   public constructor(recruiterId: UserId, totalRecruits?: number) {
     this.recruiterId = recruiterId;
     this._totalRecruits = totalRecruits ?? 0;
+
+    this.validateTotalRecruits();
   }
 
   public get totalRecruits(): number {
@@ -19,12 +22,14 @@ export class RecruiterRankingEntry {
     return this;
   }
 
-  public decrementRecruits(): this {
-    if (this._totalRecruits > 0) {
-      this._totalRecruits -= 1;
+  private validateTotalRecruits(): void {
+    if (this._totalRecruits < 0) {
+      throw new RangeException("Total de recrutamentos não pode ser negativo");
     }
 
-    return this;
+    if (!Number.isInteger(this._totalRecruits)) {
+      throw new InvalidArgumentException("Total de recrutamentos deve ser um número inteiro");
+    }
   }
 
 }
