@@ -1,7 +1,7 @@
-import { Exception } from "./Exception";
+import { Exception } from './Exception'
 
 export class InvalidDateException extends Exception {
   public constructor(message?: string) {
-    super(message ?? "Data inválida");
+    super(message ?? 'Data inválida')
   }
 }
