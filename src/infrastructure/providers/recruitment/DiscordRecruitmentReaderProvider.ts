@@ -23,6 +23,8 @@ import { TOKENS } from '@/infrastructure/container/tokens'
 
 import { RECRUITMENT_FOOTER_PREFIX } from './recruitmentFormat'
 
+const BOUNDARY_DRIFT_MARGIN_MS = 60_000
+
 @injectable()
 export class DiscordRecruitmentReaderProvider implements RecruitmentReaderInterface {
 
@@ -42,8 +44,9 @@ export class DiscordRecruitmentReaderProvider implements RecruitmentReaderInterf
 
     const { start, end } = period.getPeriod()
     const summaries: RecruitmentSummaryDto[] = []
-    let before: string | undefined = end.getTime() < Date.now()
-      ? SnowflakeUtil.generate({ timestamp: end.getTime() + 1 }).toString()
+    const searchUpperBound = end.getTime() + BOUNDARY_DRIFT_MARGIN_MS
+    let before: string | undefined = searchUpperBound < Date.now()
+      ? SnowflakeUtil.generate({ timestamp: searchUpperBound }).toString()
       : undefined
 
     while (true) {
@@ -65,24 +68,17 @@ export class DiscordRecruitmentReaderProvider implements RecruitmentReaderInterf
           break
         }
 
-        if (message.createdAt > end) {
-          continue
-        }
-
         if (!this.client.user || message.author.id !== this.client.user.id) {
           continue
         }
 
-        const recruiterId = this.extractRecruiterId(message)
+        const summary = this.extractRecruitmentSummary(message)
 
-        if (!recruiterId) {
+        if (!summary || !period.contains(summary.createdAt)) {
           continue
         }
 
-        summaries.push({
-          recruiterId,
-          createdAt: message.createdAt
-        })
+        summaries.push(summary)
       }
 
       if (reachedBeforePeriod || messages.size < 100) {
@@ -124,7 +120,7 @@ export class DiscordRecruitmentReaderProvider implements RecruitmentReaderInterf
     return channel
   }
 
-  private extractRecruiterId(message: Message): UserId | null {
+  private extractRecruitmentSummary(message: Message): RecruitmentSummaryDto | null {
     for (const embed of message.embeds) {
       const footerText = embed.footer?.text
 
@@ -138,7 +134,15 @@ export class DiscordRecruitmentReaderProvider implements RecruitmentReaderInterf
         continue
       }
 
-      return UserId.create(rawId)
+      const embedTimestamp = embed.timestamp ? new Date(embed.timestamp) : null
+      const createdAt = embedTimestamp && !Number.isNaN(embedTimestamp.getTime())
+        ? embedTimestamp
+        : message.createdAt
+
+      return {
+        recruiterId: UserId.create(rawId),
+        createdAt
+      }
     }
 
     return null
