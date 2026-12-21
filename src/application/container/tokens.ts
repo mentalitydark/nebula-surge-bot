@@ -7,6 +7,8 @@ export const APPLICATION_TOKENS = {
   TriggerAutoBanVoteUseCase: Symbol.for('TriggerAutoBanVoteUseCase'),
   ProcessAutoBanVoteUseCase: Symbol.for('ProcessAutoBanVoteUseCase'),
   RemoveMessageAuditUseCase: Symbol.for('RemoveMessageAuditUseCase'),
+  GetTopRecruitersUseCase: Symbol.for('GetTopRecruitersUseCase'),
+  RegisterRecruitmentUseCase: Symbol.for('RegisterRecruitmentUseCase'),
   // Common
   MemberInfoInterface: Symbol.for('MemberInfoInterface'),
   MemberRoleInterface: Symbol.for('MemberRoleInterface'),
