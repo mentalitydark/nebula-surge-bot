@@ -13,6 +13,10 @@ export class RecruiterRankingEntry {
     this.validateTotalRecruits()
   }
 
+  public static create(recruiterId: UserId, totalRecruits?: number) {
+    return new RecruiterRankingEntry(recruiterId, totalRecruits)
+  }
+
   public get totalRecruits(): number {
     return this._totalRecruits
   }
