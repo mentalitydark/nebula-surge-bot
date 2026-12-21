@@ -25,4 +25,8 @@ export const APPLICATION_TOKENS = {
   MemberMessageCleanerInterface: Symbol.for('MemberMessageCleanerInterface'),
   MessageModerationInterface: Symbol.for('MessageModerationInterface'),
   RemovedMessageAuditLogInterface: Symbol.for('RemovedMessageAuditLogInterface'),
+  // Recruitment
+  RecruitmentConfigInterface: Symbol.for('RecruitmentConfigInterface'),
+  RecruitmentReaderInterface: Symbol.for('RecruitmentReaderInterface'),
+  RecruitmentWriterInterface: Symbol.for('RecruitmentWriterInterface'),
 } as const
