@@ -7,6 +7,8 @@ export const APPLICATION_TOKENS = {
   TriggerAutoBanVoteUseCase: Symbol.for('TriggerAutoBanVoteUseCase'),
   ProcessAutoBanVoteUseCase: Symbol.for('ProcessAutoBanVoteUseCase'),
   RemoveMessageAuditUseCase: Symbol.for('RemoveMessageAuditUseCase'),
+  GetTopRecruitersUseCase: Symbol.for('GetTopRecruitersUseCase'),
+  RegisterRecruitmentUseCase: Symbol.for('RegisterRecruitmentUseCase'),
   // Common
   MemberInfoInterface: Symbol.for('MemberInfoInterface'),
   MemberRoleInterface: Symbol.for('MemberRoleInterface'),
@@ -25,4 +27,8 @@ export const APPLICATION_TOKENS = {
   MemberMessageCleanerInterface: Symbol.for('MemberMessageCleanerInterface'),
   MessageModerationInterface: Symbol.for('MessageModerationInterface'),
   RemovedMessageAuditLogInterface: Symbol.for('RemovedMessageAuditLogInterface'),
+  // Recruitment
+  RecruitmentConfigInterface: Symbol.for('RecruitmentConfigInterface'),
+  RecruitmentReaderInterface: Symbol.for('RecruitmentReaderInterface'),
+  RecruitmentWriterInterface: Symbol.for('RecruitmentWriterInterface'),
 } as const
