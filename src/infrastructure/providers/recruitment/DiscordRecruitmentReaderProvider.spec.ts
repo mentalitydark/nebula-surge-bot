@@ -19,6 +19,7 @@ import { RECRUITMENT_FOOTER_PREFIX } from './recruitmentFormat'
 
 interface MockEmbed {
   footer?: { text?: string } | null
+  timestamp?: string | null
 }
 
 interface MockMessageInput {
@@ -172,7 +173,7 @@ describe('DiscordRecruitmentReaderProvider', () => {
     expect(firstFetchOptions.limit).toBe(100)
     expect(firstFetchOptions.cache).toBe(false)
     expect(firstFetchOptions.before).toBeDefined()
-    expect(SnowflakeUtil.timestampFrom(firstFetchOptions.before as string)).toBe(period.getPeriod().end.getTime() + 1)
+    expect(SnowflakeUtil.timestampFrom(firstFetchOptions.before as string)).toBe(period.getPeriod().end.getTime() + 60_000)
 
     expect(result).toHaveLength(3)
 
@@ -242,7 +243,7 @@ describe('DiscordRecruitmentReaderProvider', () => {
     const [firstCallOptions] = fetchMessagesMock.mock.calls[0]
     expect(firstCallOptions.limit).toBe(100)
     expect(firstCallOptions.cache).toBe(false)
-    expect(SnowflakeUtil.timestampFrom(firstCallOptions.before as string)).toBe(period.getPeriod().end.getTime() + 1)
+    expect(SnowflakeUtil.timestampFrom(firstCallOptions.before as string)).toBe(period.getPeriod().end.getTime() + 60_000)
     expect(fetchMessagesMock).toHaveBeenNthCalledWith(2, { limit: 100, cache: false, before: '101' })
     expect(result).toHaveLength(102)
     expect(result[100].recruiterId.getValue()).toBe('200000000000000002')
@@ -392,6 +393,51 @@ describe('DiscordRecruitmentReaderProvider', () => {
 
     await expect(sut.listByPeriod(guildId, period)).rejects.toBe(unexpectedError)
     expect(fetchMessagesMock).not.toHaveBeenCalled()
+  })
+
+  it('deve contabilizar pela data do embed na virada do mês e não duplicar no mês seguinte', async () => {
+    const embedTimestamp = '2025-03-31T23:59:59.900Z'
+    const messageCreatedAt = new Date('2025-04-01T00:00:02.000Z')
+    const boundaryMessage = createMockMessage({
+      id: '900',
+      createdAt: messageCreatedAt,
+      embeds: [{
+        footer: { text: `${RECRUITMENT_FOOTER_PREFIX}100000000000000001` },
+        timestamp: embedTimestamp
+      }]
+    })
+
+    fetchMessagesMock.mockResolvedValueOnce(createCollection([boundaryMessage]))
+    const marchResult = await sut.listByPeriod(guildId, RecruitmentPeriod.from(3, 2025))
+
+    expect(marchResult).toHaveLength(1)
+    expect(marchResult[0].recruiterId.getValue()).toBe('100000000000000001')
+    expect(marchResult[0].createdAt).toEqual(new Date(embedTimestamp))
+
+    fetchMessagesMock.mockResolvedValueOnce(createCollection([boundaryMessage]))
+    const aprilResult = await sut.listByPeriod(guildId, RecruitmentPeriod.from(4, 2025))
+
+    expect(aprilResult).toHaveLength(0)
+  })
+
+  it('deve usar message.createdAt como fallback quando o embed não possuir timestamp válido', async () => {
+    const messageCreatedAt = new Date('2025-03-15T12:00:00.000Z')
+
+    fetchMessagesMock.mockResolvedValueOnce(createCollection([
+      createMockMessage({
+        id: '901',
+        createdAt: messageCreatedAt,
+        embeds: [{
+          footer: { text: `${RECRUITMENT_FOOTER_PREFIX}100000000000000001` },
+          timestamp: 'invalid-timestamp'
+        }]
+      })
+    ]))
+
+    const result = await sut.listByPeriod(guildId, period)
+
+    expect(result).toHaveLength(1)
+    expect(result[0].createdAt).toEqual(messageCreatedAt)
   })
 
   it('deve lançar InvalidArgumentException quando o canal de recrutamento não for baseado em texto', async () => {
