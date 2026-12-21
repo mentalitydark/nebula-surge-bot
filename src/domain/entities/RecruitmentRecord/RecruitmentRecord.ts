@@ -22,7 +22,7 @@ export class RecruitmentRecord {
   public constructor(dto: RecruitmentRecordProps) {
     this.recruiterId = dto.recruiterId
     this.invitedUserId = dto.invitedUserId
-    this.inGameNick = dto.inGameNick.trim()
+    this.inGameNick = dto.inGameNick?.trim() ?? ''
     this.platforms = Array.from(new Set(dto.platforms))
     this.screenshot = dto.screenshot
     this.createdAt = dto.createdAt ?? new Date()
