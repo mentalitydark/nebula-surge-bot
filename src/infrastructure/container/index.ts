@@ -6,21 +6,24 @@ import type {
   BanUserInterface, BanAuditLogInterface, MemberRoleInterface,
   StrikeConfigInterface, StrikeAuditLogInterface, AutoBanConfigInterface,
   AutoBanVoteInterface, MemberInfoInterface, MemberMessageCleanerInterface,
-  MessageModerationInterface, RemovedMessageAuditLogInterface
+  MessageModerationInterface, RemovedMessageAuditLogInterface,
+  RecruitmentConfigInterface, RecruitmentReaderInterface, RecruitmentWriterInterface
 } from '@/application/contracts'
 
 import { APPLICATION_TOKENS } from '@/application/container/tokens'
 import {
-  ApplyStrikeUseCase, BanUserUseCase, ProcessAutoBanVoteUseCase,
-  RemoveMessageAuditUseCase, SendAuditLogUseCase, SendEmbedMessageUseCase,
-  TriggerAutoBanVoteUseCase
+  ApplyStrikeUseCase, BanUserUseCase, GetTopRecruitersUseCase,
+  ProcessAutoBanVoteUseCase, RegisterRecruitmentUseCase, RemoveMessageAuditUseCase,
+  SendAuditLogUseCase, SendEmbedMessageUseCase, TriggerAutoBanVoteUseCase
 } from '@/application/use-cases'
 import {
   BanUserProvider, ConsoleLoggerProvider, DiscordLogProvider,
   SendEmbedMessageProvider, BanAuditLogProvider, MemberRoleProvider,
   StrikeConfigProvider, StrikeAuditLogProvider, AutoBanConfigProvider,
   AutoBanVoteProvider, MemberInfoProvider, MemberMessageCleanerProvider,
-  MessageModerationProvider, RemovedMessageAuditLogProvider
+  MessageModerationProvider, RemovedMessageAuditLogProvider,
+  RecruitmentConfigProvider, DiscordRecruitmentReaderProvider,
+  DiscordRecruitmentWriterProvider
 } from '@/infrastructure/providers'
 
 import { TOKENS } from './tokens'
@@ -46,6 +49,10 @@ export function setupContainer(client: Client): void {
   container.registerSingleton<MemberMessageCleanerInterface>(APPLICATION_TOKENS.MemberMessageCleanerInterface, MemberMessageCleanerProvider)
   container.registerSingleton<MessageModerationInterface>(APPLICATION_TOKENS.MessageModerationInterface, MessageModerationProvider)
   container.registerSingleton<RemovedMessageAuditLogInterface>(APPLICATION_TOKENS.RemovedMessageAuditLogInterface, RemovedMessageAuditLogProvider)
+  // Recruitment
+  container.registerSingleton<RecruitmentConfigInterface>(APPLICATION_TOKENS.RecruitmentConfigInterface, RecruitmentConfigProvider)
+  container.registerSingleton<RecruitmentWriterInterface>(APPLICATION_TOKENS.RecruitmentWriterInterface, DiscordRecruitmentWriterProvider)
+  container.registerSingleton<RecruitmentReaderInterface>(APPLICATION_TOKENS.RecruitmentReaderInterface, DiscordRecruitmentReaderProvider)
   // Use Cases
   container.registerSingleton<ApplyStrikeUseCase>(APPLICATION_TOKENS.ApplyStrikeUseCase, ApplyStrikeUseCase)
   container.registerSingleton<SendAuditLogUseCase>(APPLICATION_TOKENS.SendAuditLogUseCase, SendAuditLogUseCase)
@@ -54,6 +61,8 @@ export function setupContainer(client: Client): void {
   container.registerSingleton<TriggerAutoBanVoteUseCase>(APPLICATION_TOKENS.TriggerAutoBanVoteUseCase, TriggerAutoBanVoteUseCase)
   container.registerSingleton<ProcessAutoBanVoteUseCase>(APPLICATION_TOKENS.ProcessAutoBanVoteUseCase, ProcessAutoBanVoteUseCase)
   container.registerSingleton<RemoveMessageAuditUseCase>(APPLICATION_TOKENS.RemoveMessageAuditUseCase, RemoveMessageAuditUseCase)
+  container.registerSingleton<RegisterRecruitmentUseCase>(APPLICATION_TOKENS.RegisterRecruitmentUseCase, RegisterRecruitmentUseCase)
+  container.registerSingleton<GetTopRecruitersUseCase>(APPLICATION_TOKENS.GetTopRecruitersUseCase, GetTopRecruitersUseCase)
 
   container.registerInstance<Client>(TOKENS.DiscordClient, client)
 }
