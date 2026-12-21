@@ -76,6 +76,12 @@ describe("RecruitmentRecord", () => {
     expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow(InvalidArgumentException);
   });
 
+  it("deve lançar um erro se o recrutador informar a si mesmo como convidado", () => {
+    recruitmentDto.invitedUserId = UserId.create("123");
+
+    expect(() => RecruitmentRecord.create(recruitmentDto)).toThrow(InvalidArgumentException);
+  });
+
   it("deve criar um registro de recrutamento válido com a data atual", () => {
     recruitmentDto.createdAt = undefined;
 

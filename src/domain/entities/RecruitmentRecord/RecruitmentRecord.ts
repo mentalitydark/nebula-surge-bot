@@ -31,6 +31,7 @@ export class RecruitmentRecord {
     this.validatePlatforms()
     this.validateCreatedAt()
     this.validateRecruiterId()
+    this.validateInvitedUserId()
     this.validateScreenshot()
   }
 
@@ -41,6 +42,12 @@ export class RecruitmentRecord {
   private validateRecruiterId(): void {
     if (!this.recruiterId) {
       throw new InvalidArgumentException('Recrutador não pode estar vazio')
+    }
+  }
+
+  private validateInvitedUserId(): void {
+    if (this.invitedUserId && this.recruiterId.getValue() === this.invitedUserId.getValue()) {
+      throw new InvalidArgumentException('Não é possível registrar a si mesmo como convidado')
     }
   }
 
